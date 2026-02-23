@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lemonade Tycoon ULTRA</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:linear-gradient(to bottom,#ffe27a,#ffb347);
+  text-align:center;
+  color:#333;
+}
+
+.container{
+  padding:20px;
+}
+
+h1{
+  margin-top:10px;
+}
+
+.card{
+  background:white;
+  padding:15px;
+  margin:10px 0;
+  border-radius:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.2);
+}
+
+button{
+  padding:12px;
+  border:none;
+  border-radius:15px;
+  font-size:14px;
+  margin-top:5px;
+  width:100%;
+}
+
+.main-btn{
+  background:#28a745;
+  color:white;
+  font-size:18px;
+}
+
+.shop-btn{
+  background:#007bff;
+  color:white;
+}
+
+.shop-btn:disabled{
+  background:gray;
+}
+
+.stats{
+  font-size:14px;
+}
+
+.lemon{
+  font-size:60px;
+  transition:0.1s;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>🍋 Lemonade Tycoon</h1>
+
+<div class="lemon" id="lemon">🍋</div>
+
+<div class="card stats">
+Money: $<span id="money">0</span><br>
+Level: <span id="level">1</span><br>
+XP: <span id="xp">0</span>/50<br>
+LPS: <span id="lps">0</span><br>
+LPC: <span id="lpc">1</span><br>
+Weather: <span id="weather">Sunny ☀️</span>
+</div>
+
+<button class="main-btn" onclick="makeLemon()">Make Lemonade</button>
+
+<h2>Shop</h2>
+
+<div class="card">
+Better Recipe (+1 LPC)<br>
+Cost: $<span id="recipeCost">15</span>
+<button class="shop-btn" onclick="buyRecipe()" id="recipeBtn">Buy</button>
+</div>
+
+<div class="card">
+Hire Helper (+1 LPS)<br>
+Cost: $<span id="helperCost">10</span>
+<button class="shop-btn" onclick="buyHelper()" id="helperBtn">Buy</button>
+</div>
+
+</div>
+
+<script>
+let money = 0;
+let lps = 0;
+let lpc = 1;
+let level = 1;
+let xp = 0;
+let xpNeed = 50;
+
+let recipeCost = 15;
+let helperCost = 10;
+
+let weather = "Sunny";
+let weatherBoost = 1;
+
+function updateUI(){
+  document.getElementById("money").innerText = money.toFixed(1);
+  document.getElementById("level").innerText = level;
+  document.getElementById("xp").innerText = xp;
+  document.getElementById("lps").innerText = lps;
+  document.getElementById("lpc").innerText = lpc;
+  document.getElementById("recipeCost").innerText = recipeCost;
+  document.getElementById("helperCost").innerText = helperCost;
+  document.getElementById("weather").innerText = weather;
+
+  document.getElementById("recipeBtn").disabled = money < recipeCost;
+  document.getElementById("helperBtn").disabled = money < helperCost;
+
+  saveGame();
+}
+
+function makeLemon(){
+  money += lpc * weatherBoost;
+  addXP(5);
+  animate();
+  playSound();
+  updateUI();
+}
+
+function buyRecipe(){
+  if(money >= recipeCost){
+    money -= recipeCost;
+    lpc++;
+    recipeCost = Math.floor(recipeCost * 1.5);
+    updateUI();
+  }
+}
+
+function buyHelper(){
+  if(money >= helperCost){
+    money -= helperCost;
+    lps++;
+    helperCost = Math.floor(helperCost * 1.6);
+    updateUI();
+  }
+}
+
+function addXP(amount){
+  xp += amount;
+  if(xp >= xpNeed){
+    xp = 0;
+    level++;
+    xpNeed += 25;
+    alert("LEVEL UP! 🎉");
+  }
+}
+
+setInterval(()=>{
+  money += lps * weatherBoost;
+  updateUI();
+},1000);
+
+function randomWeather(){
+  let rand = Math.random();
+  if(rand < 0.6){
+    weather = "Sunny ☀️";
+    weatherBoost = 1.5;
+  }else if(rand < 0.85){
+    weather = "Cloudy ☁️";
+    weatherBoost = 1;
+  }else{
+    weather = "Rainy 🌧";
+    weatherBoost = 0.5;
+  }
+  updateUI();
+}
+
+setInterval(randomWeather,15000);
+
+function animate(){
+  let lemon = document.getElementById("lemon");
+  lemon.style.transform = "scale(1.3)";
+  setTimeout(()=> lemon.style.transform="scale(1)",100);
+}
+
+function playSound(){
+  let audio = new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
+  audio.play();
+}
+
+function saveGame(){
+  localStorage.setItem("lemonUltra",JSON.stringify({
+    money,lps,lpc,level,xp,xpNeed,recipeCost,helperCost
+  }));
+}
+
+function loadGame(){
+  let save = JSON.parse(localStorage.getItem("lemonUltra"));
+  if(save){
+    money=save.money;
+    lps=save.lps;
+    lpc=save.lpc;
+    level=save.level;
+    xp=save.xp;
+    xpNeed=save.xpNeed;
+    recipeCost=save.recipeCost;
+    helperCost=save.helperCost;
+  }
+}
+
+loadGame();
+updateUI();
+
+    <script>
+function addXP(amount){
+  xp += amount;
+  if(xp >= xpNeed){
+    xp = 0;
+    level++;
+    xpNeed += 25;
+    // LEVEL UP happens silently now
+  }
+}
+</script>
+
+</body>
+</html>
